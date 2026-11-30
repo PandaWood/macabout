@@ -18,10 +18,6 @@ This detects & installs the package for the running distro (debian or arch based
 curl -sSL https://pandawood.github.io/macabout/install.sh | bash
 ```
 
-On Debian (eg Ubuntu/Mint) it fetches the `.deb` and on Arch distros (eg CachyOS/Omarchy) it builds the `PKGBUILD`.
-
-> An AUR package (`paru -S macabout`) was planned... but new accounts were banned at the time of writing...
-
 ## Compatibility
 
 macabout reads system information from standard Linux interfaces and therefore works on any modern Linux distro (or macOS). Only the **packaging** is distro-specific:
