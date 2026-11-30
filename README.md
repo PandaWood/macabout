@@ -50,7 +50,6 @@ Having a Mac isn't compulsory for `macabout` to work - it's compatible with any 
 | Memory speed/type | `udevadm info` of the DMI device (`MEMORY_DEVICE_*`) | 1600 MHz DDR3 |
 | Graphics | `lspci -nn` PCI ID → bundled `gpu_lookup.json`; falls back to parsed `lspci` name + AMD sysfs VRAM | Radeon Pro Vega 56 8 GB |
 
-Memory speed/type need systemd 248 or later (Ubuntu 22.04, Debian 12), which reads them from the firmware at boot.
 
 ## Running from source (devs or deviants)
 
