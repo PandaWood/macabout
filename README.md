@@ -28,7 +28,8 @@ macabout reads system information from standard Linux interfaces and therefore w
 | Arch, CachyOS, Manjaro, EndeavourOS… | Builds the `PKGBUILD`                        |
 | Fedora, openSUSE, …                  | Not packaged - run from source (see below)   |
 
-macabout never needs root. Versions before 1.0.11 installed a sudoers rule so `dmidecode` could run without a password prompt; that rule is gone, and upgrading removes it.
+
+BTW macabout originally installed a sudoers rule so `dmidecode` could run and show the serial number - but I decided it would be simpler just to leave the serial number out.
 
 ## Why?
 I use old Macs with Linux installed and system-info is not presented in the same way; so I found it slightly annoying to understand exactly what Mac I have. Just annoying enough to crack out Claude Code and finally do something useful with it, for probably 10% of users ;-)
