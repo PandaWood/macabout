@@ -16,7 +16,7 @@ two paths:
 | Family                               | What it does                                                                 |
 |--------------------------------------|------------------------------------------------------------------------------|
 | Debian, Ubuntu, Mint, Zorin…         | Downloads the latest `.deb` from Releases, installs with `dpkg` + `apt-get -f` |
-| Arch, CachyOS, Manjaro, EndeavourOS… | `paru`/`yay` from the AUR, or downloads the release `PKGBUILD` and runs `makepkg -si` |
+| Arch, CachyOS, Manjaro, EndeavourOS… | `paru`/`yay` from the AUR, or builds the release `PKGBUILD` and installs it with `pacman -U` |
 
 Anything else gets pointed at the README's "Running from source" section.
 
