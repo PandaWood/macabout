@@ -1,4 +1,4 @@
-.PHONY: dev run mock test build clean
+.PHONY: dev run mock test build build-rpm clean
 
 PYTHON := python3
 VENV := .venv
@@ -8,7 +8,8 @@ dev:
 	@$(PYTHON) -m venv $(VENV) || { \
 		echo ""; \
 		echo "ERROR: venv creation failed. Install the required packages:"; \
-		echo "  sudo apt install python3-venv python3-pip"; \
+		echo "  sudo apt install python3-venv python3-pip   # Debian / Ubuntu"; \
+		echo "  sudo dnf install python3-pip                 # Fedora"; \
 		echo "Then re-run: make dev"; \
 		echo ""; \
 		exit 1; \
@@ -30,6 +31,9 @@ test:
 
 build:
 	./build.sh
+
+build-rpm:
+	./build-rpm.sh
 
 clean:
 	rm -rf build/ $(VENV) $$(find . -name __pycache__)

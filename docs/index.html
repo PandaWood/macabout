@@ -4,97 +4,119 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>macabout: About This Mac, for Linux</title>
-    <meta name="description" content="macabout shows your Linux machine's hardware the way macOS does in About This Mac. One-line install for Debian-based and Arch-based distros.">
+    <meta name="description" content="macabout shows your Linux machine's hardware the way macOS does in About This Mac. One-line install for Debian-based, Arch-based and Fedora-based distros.">
     <meta name="color-scheme" content="light dark">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -8 104 104' fill='none' stroke='%23888' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='88' height='62' rx='7'/%3E%3Cpath d='M4 52h88M41 66l-3 16M55 66l3 16M29 83h38'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-    <header class="intro">
-        <svg class="logo" viewBox="0 0 96 88" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
-            <g stroke="currentColor" stroke-width="3">
-                <rect x="4" y="4" width="88" height="62" rx="7"/>
-                <path d="M4 52h88"/>
-                <path d="M41 66l-3 16M55 66l3 16M29 83h38"/>
-            </g>
-            <g class="logo-rows" stroke-width="3">
-                <path d="M30 18h10M24 28h16M27 38h13"/>
-                <path d="M48 18h26M48 28h18M48 38h22" stroke="currentColor"/>
-            </g>
-        </svg>
-        <h1>macabout</h1>
-        <p class="version">About This Mac, for Linux</p>
-        <p class="lede">macabout shows your Linux system-info the way macOS does... specifically catering for re-purposed Macs.</p>
-    </header>
 
-    <dl class="specs">
-        <dt>Install</dt>
-        <dd class="wide">
+<!-- The first screen is a desktop: a panel along the top, the wallpaper,
+     and the window macabout opens, large. -->
+<header class="desk">
+    <nav class="panel" aria-label="Page">
+        <a class="name" href="#top">
+            <svg viewBox="0 0 96 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="88" height="62" rx="7"/><path d="M4 52h88M41 66l-3 16M55 66l3 16M29 83h38"/></svg>
+            macabout
+        </a>
+        <a href="#install">Install</a>
+        <a href="#reads">What it reads</a>
+        <a href="https://github.com/PandaWood/macabout">GitHub</a>
+    </nav>
+
+    <div class="hero" id="top">
+        <div class="pitch">
+            <h1>macabout</h1>
+            <p class="sub">About This Mac, for Linux</p>
+            <p class="lede">macabout shows your Linux system-info the way macOS does... specifically catering for re-purposed Macs.</p>
+
             <div class="command">
                 <pre><code id="install-command">curl -sSL https://pandawood.github.io/macabout/install.sh | bash</code></pre>
                 <button type="button" id="copy-command">Copy</button>
             </div>
-            <p>The installer works on Arch-based distros as well as Debian/Ubuntu. It checks which you're running and installs the package.</p>
             <p class="note">Run as your normal user, without <code>sudo</code>. The installer asks for your password when it needs root.</p>
-        </dd>
+        </div>
 
-        <dt>Debian family</dt>
-        <dd>Debian, Ubuntu, Mint, Zorin and their relatives. Downloads the latest <code>.deb</code> and installs it along with its dependencies.</dd>
-
-        <dt>Arch family</dt>
-        <dd>Arch, CachyOS, Manjaro, EndeavourOS and their relatives. Installs <code>base-devel</code> if it's missing, then builds and installs the package from the latest <code>PKGBUILD</code> with <code>makepkg</code>.</dd>
-
-        <dt>Other distros</dt>
-        <dd>Fedora, openSUSE and the rest aren't packaged yet. macabout still runs on them: <a href="https://github.com/PandaWood/macabout#running-from-source-devs-or-deviants">run it from source</a>.</dd>
-    </dl>
-
-    <div class="windows">
-        <figure class="kubuntu">
-            <img src="img/macabout-kubuntu-dark.png" width="647" height="352" alt="macabout window on Kubuntu 26.04: MacBookPro9,2, 2.5 GHz Dual-Core Intel Core i5, 8 GB 1600 MHz DDR3, Intel HD Graphics 4000.">
-            <figcaption>Kubuntu on a 2012 MacBook Pro</figcaption>
-        </figure>
-        <figure class="cachy">
+        <figure class="window">
             <img src="img/macabout-cachyos-dark.png" width="1426" height="754" alt="macabout window on CachyOS: iMacPro1,1, 3.2 GHz 8-Core Intel Xeon W-2140B, 32 GB 2666 MHz DDR4, Radeon Pro Vega 56 8 GB.">
             <figcaption>CachyOS on an iMac Pro</figcaption>
         </figure>
     </div>
+</header>
 
-    <dl class="specs">
-        <dt>What it reads</dt>
-        <dd>
-            <table class="reads">
-                <tr><th scope="row">Distro and version</th><td><code>/etc/os-release</code></td></tr>
-                <tr><th scope="row">Machine model</th><td><code>/sys/class/dmi/id</code></td></tr>
-                <tr><th scope="row">Processor</th><td><code>/proc/cpuinfo</code></td></tr>
-                <tr><th scope="row">Memory</th><td><code>/proc/meminfo</code>, and udev for speed and type</td></tr>
-                <tr><th scope="row">Graphics</th><td><code>lspci</code>, matched against a bundled table of cards</td></tr>
-            </table>
-        </dd>
+<main>
+    <section class="band" id="install">
+        <h2>The installer works out which package your distro needs</h2>
+        <p class="intro">It reads <code>/etc/os-release</code>, then installs the package for that family from <a href="https://github.com/PandaWood/macabout/releases/latest">the latest release</a>.</p>
 
-        <dt>Permissions</dt>
-        <dd>None. Everything macabout reads is readable by any user. Versions before 1.0.11 added a sudoers rule for <code>dmidecode</code>; upgrading removes it.</dd>
+        <div class="families">
+            <article>
+                <h3>Debian family</h3>
+                <p class="distros">Debian, Ubuntu, Mint, Zorin and their relatives</p>
+                <p>Downloads the latest <code>.deb</code> and installs it along with its dependencies.</p>
+            </article>
+            <article>
+                <h3>Arch family</h3>
+                <p class="distros">Arch, CachyOS, Manjaro, EndeavourOS and their relatives</p>
+                <p>Installs <code>base-devel</code> if it's missing, then builds and installs the package from the latest <code>PKGBUILD</code> with <code>makepkg</code>.</p>
+            </article>
+            <article>
+                <h3>Fedora family</h3>
+                <p class="distros">Fedora, Fedora Asahi Remix on Apple Silicon Macs, Nobara and their relatives</p>
+                <p>Downloads the latest <code>.rpm</code> and installs it with <code>dnf</code>, along with its dependencies.</p>
+            </article>
+        </div>
 
-        <dt>Source</dt>
-        <dd><a href="https://github.com/PandaWood/macabout">PandaWood/macabout on GitHub</a>. To install by hand, the <code>.deb</code> and <code>PKGBUILD</code> are attached to <a href="https://github.com/PandaWood/macabout/releases/latest">the latest release</a>.</dd>
-    </dl>
+        <p class="others"><strong>Other distros:</strong> openSUSE and the rest aren't packaged yet. macabout still runs on them: <a href="https://github.com/PandaWood/macabout#running-from-source-devs-or-deviants">run it from source</a>.</p>
+    </section>
+
+    <section class="band alt" id="reads">
+        <h2>Everything it shows comes from files any user can read</h2>
+
+        <div class="split">
+            <figure class="window">
+                <img src="img/macabout-kubuntu-dark.png" width="647" height="352" alt="macabout window on Kubuntu 26.04: MacBookPro9,2, 2.5 GHz Dual-Core Intel Core i5, 8 GB 1600 MHz DDR3, Intel HD Graphics 4000.">
+                <figcaption>Kubuntu on a 2012 MacBook Pro</figcaption>
+            </figure>
+
+            <dl class="specs">
+                <dt>Distro and version</dt>
+                <dd><code>/etc/os-release</code></dd>
+                <dt>Machine model</dt>
+                <dd><code>/sys/class/dmi/id</code>, or the device tree on Apple Silicon</dd>
+                <dt>Processor</dt>
+                <dd><code>/proc/cpuinfo</code>, or the device tree on Apple Silicon, where it names the chip as macOS does</dd>
+                <dt>Memory</dt>
+                <dd><code>/proc/meminfo</code>, and udev for speed and type</dd>
+                <dt>Graphics</dt>
+                <dd><code>lspci</code>, matched against a bundled table of cards</dd>
+                <dt>Permissions</dt>
+                <dd>None. Versions before 1.0.11 added a sudoers rule for <code>dmidecode</code>; upgrading removes it.</dd>
+            </dl>
+        </div>
+    </section>
 </main>
 
+<footer class="band foot">
+    <p><a href="https://github.com/PandaWood/macabout">PandaWood/macabout on GitHub</a>, MIT licence.</p>
+    <p>To install by hand, the <code>.deb</code>, <code>.rpm</code> and <code>PKGBUILD</code> are attached to <a href="https://github.com/PandaWood/macabout/releases/latest">the latest release</a>.</p>
+</footer>
+
 <script>
-    (function () {
-        var button = document.getElementById('copy-command');
-        var command = document.getElementById('install-command');
-        if (!navigator.clipboard) {
-            button.hidden = true;
-            return;
-        }
-        button.addEventListener('click', function () {
-            navigator.clipboard.writeText(command.textContent).then(function () {
+{
+    const button = document.getElementById('copy-command');
+    const command = document.getElementById('install-command');
+    if (!navigator.clipboard) {
+        button.hidden = true;
+    } else {
+        button.addEventListener('click', () => {
+            navigator.clipboard.writeText(command.textContent).then(() => {
                 button.textContent = 'Copied';
-                setTimeout(function () { button.textContent = 'Copy'; }, 2000);
+                setTimeout(() => { button.textContent = 'Copy'; }, 2000);
             });
         });
-    })();
+    }
+}
 </script>
 </body>
 </html>

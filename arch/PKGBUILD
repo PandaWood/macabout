@@ -1,7 +1,7 @@
 # Maintainer: Peter van der Woude <pandawoude@gmail.com>
 
 pkgname=macabout
-pkgver=1.0.11
+pkgver=@VERSION@
 pkgrel=1
 pkgdesc='About This Computer dialog, Apple-style'
 arch=('any')
@@ -13,9 +13,10 @@ optdepends=(
   'librsvg: SVG distro icon rendering'
 )
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-# Replaced with the real checksum by .github/workflows/release.yml before the
-# PKGBUILD is pushed to the AUR. Kept as SKIP in-repo so that `makepkg -si`
-# works from a fresh clone without the tag having been published yet.
+# pkgver and sha256sums are stamped by .github/workflows/release.yml from the
+# tag (which must match macabout/__init__.py) before the PKGBUILD is attached
+# to the release and pushed to the AUR. Build with that stamped copy, not this
+# template.
 sha256sums=('SKIP')
 
 package() {

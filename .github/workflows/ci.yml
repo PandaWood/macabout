@@ -31,29 +31,15 @@ jobs:
           print(f'All .py files OK')
           "
 
-      - name: Validate version is in sync across packaging files
+      # The version is set only in macabout/__init__.py; the build scripts and
+      # the release workflow stamp it into these templates.
+      - name: Validate packaging files take the version from macabout/__init__.py
         run: |
-          python3 -c "
-          import re, sys
-          from macabout import __version__
-
-          def find(path, pattern):
-              m = re.search(pattern, open(path).read(), re.M)
-              return m.group(1) if m else None
-
-          versions = {
-              'macabout/__init__.py': __version__,
-              'debian/DEBIAN/control': find('debian/DEBIAN/control', r'^Version: (.+)\$'),
-              'arch/PKGBUILD': find('arch/PKGBUILD', r'^pkgver=(.+)\$'),
-          }
-          for path, v in versions.items():
-              print(f'  {path}: {v}')
-          if len(set(versions.values())) != 1:
-              print('')
-              print('Error: version mismatch. Update all three files to the same value.')
-              sys.exit(1)
-          print('Versions in sync')
-          "
+          grep -q '^Version: @VERSION@$' debian/DEBIAN/control
+          grep -q '^pkgver=@VERSION@$' arch/PKGBUILD
+          grep -q '^Version: *@VERSION@$' fedora/macabout.spec
+          grep -q '^@CHANGELOG@$' fedora/macabout.spec
+          echo "Packaging files are templates"
 
       - name: Validate GPU lookup JSON
         run: |
@@ -72,3 +58,22 @@ jobs:
           for k, v in d.items():
               print(f'  {k}: {v}')
           "
+
+  # Builds the Fedora package from the spec, so a broken spec shows up here
+  # rather than at release time.
+  rpm:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - name: Install build tools
+        run: dnf install -y rpm-build python3-devel desktop-file-utils rpmlint
+
+      - uses: actions/checkout@v4
+
+      - name: Build .rpm
+        run: ./build-rpm.sh
+
+      # The spec as built, with its version filled in. rpmlint exits non-zero
+      # on errors only; warnings are printed but pass.
+      - name: Lint .rpm
+        run: rpmlint build/rpm/SPECS/macabout.spec build/macabout-*.noarch.rpm

@@ -4,6 +4,8 @@ from __future__ import annotations
 import textwrap
 
 from macabout.linux_collectors import (
+    _apple_model,
+    _parse_apple_chip,
     _parse_lscpu_model,
     _parse_lspci_vga,
     _parse_meminfo_total_mb,
@@ -213,3 +215,43 @@ class TestParseLscpuModel:
 
     def test_empty(self):
         assert _parse_lscpu_model("") is None
+
+
+# ---------------------------------------------------------------------------
+# Apple Silicon (Asahi Linux): chip and model from the device tree
+# ---------------------------------------------------------------------------
+
+class TestParseAppleChip:
+    def test_m1_macbook_pro(self):
+        compatible = ["apple,j293", "apple,t8103", "apple,arm-platform"]
+        assert _parse_apple_chip(compatible, "Apple MacBook Pro (13-inch, M1, 2020)") == "Apple M1"
+
+    def test_soc_table_wins_over_model(self):
+        # The SoC id is authoritative; the model is only a fallback.
+        assert _parse_apple_chip(["apple,j314s", "apple,t6000", "apple,arm-platform"], "") == "Apple M1 Pro"
+        assert _parse_apple_chip(["apple,j375d", "apple,t6002", "apple,arm-platform"], None) == "Apple M1 Ultra"
+        assert _parse_apple_chip(["apple,j413", "apple,t8112", "apple,arm-platform"], None) == "Apple M2"
+
+    def test_unknown_soc_falls_back_to_model(self):
+        compatible = ["apple,j773g", "apple,t8132", "apple,arm-platform"]
+        assert _parse_apple_chip(compatible, "Apple Mac mini (M4, 2024)") == "Apple M4"
+        assert _parse_apple_chip(compatible, "Apple MacBook Pro (14-inch, M4 Max, 2024)") == "Apple M4 Max"
+
+    def test_unknown_soc_and_no_chip_in_model(self):
+        assert _parse_apple_chip(["apple,j999", "apple,t9999"], "Apple Mac Pro (2023)") is None
+
+    def test_not_apple(self):
+        compatible = ["raspberrypi,4-model-b", "brcm,bcm2711"]
+        assert _parse_apple_chip(compatible, "Raspberry Pi 4 Model B Rev 1.4 (M1)") is None
+        assert _parse_apple_chip([], None) is None
+
+
+class TestAppleModel:
+    def test_strips_apple_prefix(self):
+        assert _apple_model("Apple MacBook Pro (13-inch, M1, 2020)") == "MacBook Pro (13-inch, M1, 2020)"
+        assert _apple_model("Apple Mac Studio (M1 Max, 2022)") == "Mac Studio (M1 Max, 2022)"
+
+    def test_other_boards_untouched(self):
+        assert _apple_model("Raspberry Pi 4 Model B Rev 1.4") is None
+        assert _apple_model(None) is None
+        assert _apple_model("Apple ") is None

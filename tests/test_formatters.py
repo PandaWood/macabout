@@ -7,6 +7,7 @@ from macabout.formatters import (
     format_graphics,
     format_memory,
     format_processor,
+    is_apple_silicon,
 )
 
 
@@ -33,6 +34,15 @@ class TestFormatProcessor:
     def test_apple_silicon_passthrough(self):
         assert format_processor("Apple M2") == "Apple M2"
         assert format_processor("Apple M1 Pro") == "Apple M1 Pro"
+        # macOS names the chip alone, without a core count.
+        assert format_processor("Apple M1", cores=8) == "Apple M1"
+
+    def test_is_apple_silicon(self):
+        assert is_apple_silicon("Apple M1")
+        assert is_apple_silicon("Apple M2 Max")
+        assert not is_apple_silicon("2.9 GHz Dual-Core Intel Core i7")
+        assert not is_apple_silicon("ARM Cortex-A72")
+        assert not is_apple_silicon("N/A")
 
     def test_amd_ryzen(self):
         result = format_processor("AMD Ryzen 7 5800X 8-Core Processor @ 3.80GHz", cores=8)

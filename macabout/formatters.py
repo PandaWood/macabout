@@ -126,14 +126,21 @@ def format_graphics(gpu_raw: str, pci_id: str | None, vram_mb: int | None = None
     return name
 
 
+def is_apple_silicon(processor: str) -> bool:
+    """Whether the formatted processor is an Apple M-series chip ("Apple M1", "Apple M2 Max")."""
+    return bool(re.match(r"Apple\s+M\d", processor))
+
+
 def format_all(info: SystemInfo) -> dict:
+    processor = format_processor(info.cpu_raw, info.cpu_cores)
     return {
         "os_name": info.os_name or "Linux",
         "os_version": info.os_version or "",
         "distro_id": info.distro_id,
         "logo_id": info.logo_id,
         "model": info.machine_model or "",
-        "processor": format_processor(info.cpu_raw, info.cpu_cores),
+        "processor": processor,
         "memory": format_memory(info.mem_total_mb, info.mem_speed_mhz, info.mem_type),
         "graphics": format_graphics(info.gpu_raw, info.gpu_pci_id, info.gpu_vram_mb),
+        "apple_silicon": is_apple_silicon(processor),
     }
