@@ -41,6 +41,13 @@ jobs:
       - name: Build .deb
         run: ./build.sh
 
+      # After build.sh, which empties build/. Built in a Fedora container so
+      # the spec gets Fedora's rpm macros (%py_byte_compile and friends).
+      - name: Build .rpm
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src fedora:latest bash -c \
+            'dnf install -y rpm-build python3-devel desktop-file-utils && ./build-rpm.sh'
+
       - name: Stamp PKGBUILD with version and source checksum
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
@@ -58,6 +65,7 @@ jobs:
         with:
           files: |
             build/macabout_*_all.deb
+            build/macabout-*.noarch.rpm
             arch/PKGBUILD
             install.sh
           generate_release_notes: true
@@ -81,6 +89,15 @@ jobs:
 
             Requires `python3-tk`, `pciutils`. Recommends `python3-pil` (icon
             resizing).
+
+            **Fedora / Fedora Asahi Remix / Nobara**
+
+            ```bash
+            sudo dnf install ./macabout-*.noarch.rpm
+            ```
+
+            Requires `python3-tkinter`, `pciutils` (pulled in automatically).
+            Recommends `python3-pillow-tk` (icon resizing).
 
             **Arch / CachyOS / Manjaro / EndeavourOS**
 

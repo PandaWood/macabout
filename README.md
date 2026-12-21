@@ -12,7 +12,7 @@ If you're on a re-purposed Mac and need to see a simple system summary, this mak
 
 ### Quick install (one-line)
 
-This detects & installs the package for the running distro (debian or arch based)
+This detects & installs the package for the running distro (debian, arch or fedora based)
 
 ```bash
 curl -sSL https://pandawood.github.io/macabout/install.sh | bash
@@ -26,7 +26,8 @@ macabout reads system information from standard Linux interfaces and therefore w
 |--------------------------------------|----------------------------------------------|
 | Debian, Ubuntu, Mint, Zorin…         | Installs the `.deb`                          |
 | Arch, CachyOS, Manjaro, EndeavourOS… | Builds the `PKGBUILD`                        |
-| Fedora, openSUSE, …                  | Not packaged - run from source (see below)   |
+| Fedora…                              | Installs the `.rpm`                          |
+| openSUSE, …                          | Not packaged - run from source (see below)   |
 
 
 BTW macabout originally installed a sudoers rule so `dmidecode` could run and show the serial number - but I decided it would be simpler just to leave the serial number out.
@@ -53,7 +54,7 @@ Having a Mac isn't compulsory for `macabout` to work - it's compatible with any 
 
 ## Running from source (devs or deviants)
 
-This is also the path for anyone not on a Debian or Arch distro... Replace `apt` command with your package manager's equivalent.
+This is also the path for anyone not on a Debian, Arch or Fedora distro... Replace `apt` command with your package manager's equivalent.
 
 ```bash
 git clone https://github.com/PandaWood/macabout.git

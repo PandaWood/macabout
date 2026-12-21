@@ -295,6 +295,33 @@ _SPEC_ROWS: tuple[tuple[str, str], ...] = (
     ("Graphics",      "graphics"),
 )
 
+# On Apple Silicon macOS names the chip, which is the processor and the
+# graphics both, so it shows "Chip" and no "Graphics" row.
+_APPLE_SILICON_ROWS: tuple[tuple[str, str], ...] = (
+    ("Chip",          "processor"),
+    ("Memory",        "memory"),
+)
+
+
+# Space below the spec rows, for the copy button and the version label. The
+# two-row Apple Silicon layout would otherwise look bottom-heavy, so it gets
+# less; the copy button moves down with it, staying clear of the version label.
+_BOTTOM_BAND = 82
+_BOTTOM_BAND_SHORT = 60
+# The copy button's bottom edge sits this far below the rows (it's 26 px tall,
+# so its top is 12 px below them), whatever the band's height.
+_COPY_BTN_LIFT = 38
+
+
+def _bottom_band(row_count: int) -> int:
+    return _BOTTOM_BAND if row_count > 2 else _BOTTOM_BAND_SHORT
+
+
+def _spec_rows(display: dict) -> list[tuple[str, str]]:
+    """(label, value) for each spec row, laid out as macOS would for this machine."""
+    spec = _APPLE_SILICON_ROWS if display.get("apple_silicon") else _SPEC_ROWS
+    return [(label, display[key]) for label, key in spec]
+
 
 def _version_text(display: dict) -> str:
     return f"Version {display['os_version']}" if display["os_version"] else ""
@@ -306,7 +333,7 @@ def _build_copy_text(display: dict) -> str:
         header.append(_version_text(display))
     if display.get("model"):
         header.append(display["model"])
-    rows = [(label, display[key]) for label, key in _SPEC_ROWS]
+    rows = _spec_rows(display)
     label_w = max(len(lbl) for lbl, _ in rows)
     body = [f"{lbl.rjust(label_w)}  {val}" for lbl, val in rows]
     return "\n".join(header + [""] + body)
@@ -326,8 +353,11 @@ def show_dialog(display: dict, dark: bool) -> None:
 
     family = _pick_font(root)
 
+    rows = _spec_rows(display)
+    band = _bottom_band(len(rows))
+
     main = tk.Frame(root, bg=BG_COLOR)
-    main.pack(fill="both", expand=True, padx=16, pady=(16, 82))
+    main.pack(fill="both", expand=True, padx=16, pady=(16, band))
 
     # Left column — fixed width, icon centered
     left = tk.Frame(main, bg=BG_COLOR, width=LEFT_W)
@@ -369,8 +399,6 @@ def show_dialog(display: dict, dark: bool) -> None:
             fg=FG_COLOR,
             anchor="w",
         ).pack(anchor="w", pady=(0, 14))
-
-    rows = [(label, display[key]) for label, key in _SPEC_ROWS]
 
     grid = tk.Frame(right, bg=BG_COLOR)
     grid.pack(anchor="w", pady=(8, 0))
@@ -480,7 +508,7 @@ def show_dialog(display: dict, dark: bool) -> None:
     copy_btn.bind("<Button-1>", _do_copy)
     copy_btn.bind("<Enter>", _on_enter)
     copy_btn.bind("<Leave>", _on_leave)
-    copy_btn.place(relx=1.0, rely=1.0, anchor="se", x=-12, y=-44)
+    copy_btn.place(relx=1.0, rely=1.0, anchor="se", x=-12, y=-(band - _COPY_BTN_LIFT))
 
     root.update_idletasks()
     w = root.winfo_reqwidth()
