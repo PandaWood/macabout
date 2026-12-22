@@ -73,14 +73,25 @@ Uninstall: `sudo dnf remove macabout`.
   container) both come out at the version in `macabout/__init__.py`, and the
   release workflow's `sed` fills in the PKGBUILD template.
 
+On the real Asahi host (2026-12-22, MacBook Pro 13" M1): `dnf install` of the
+RPM upgrades a 1.0.11 build to 1.1.0, `rpm -V` is clean, and the window opens
+and shows the right details.
+
 Not verified:
 
-- Installing on the real Asahi host (needs the user's sudo); the containers
-  were the same arch and Fedora release.
 - The GitHub Actions jobs themselves; they only run on push/tag.
 - RHEL, Rocky, Alma: their `ID_LIKE` contains `fedora`, so the installer takes
   the Fedora path. RHEL 9's Python is 3.9 and `python3-pillow-tk` is in EPEL
   only (it's a Recommends, so it's skipped rather than failing).
+
+## App icon
+
+`macabout/data/app-icon/macabout.svg` is the source. All three packages install
+it to `/usr/share/icons/hicolor/scalable/apps/` for the menu entry; the window
+loads the PNGs beside it, since Tk 8.6 can't read SVG. After changing the SVG,
+re-render each PNG (128, 48, 32, 16):
+`rsvg-convert -w 48 -h 48 macabout.svg -o macabout-48.png`. The Arch package
+hasn't been built with it yet, only syntax-checked.
 
 ## Asahi Linux
 
@@ -121,6 +132,11 @@ How (`linux_collectors.py`, `formatters.py`, `ui.py`):
   macOS doesn't list it). The copy-to-clipboard text follows. This also
   applies when macabout runs on macOS on Apple Silicon, which showed
   `Processor Apple M1` / `Graphics Apple M1` before.
+- **HiDPI:** text scales with the display's DPI but the window's pixel sizes
+  don't, so on the MacBook's own screen (168 dpi) the copy button was drawn
+  over the version label. The space below the rows now grows with the label's
+  height. The containers run at normal DPI, so check layout changes on a real
+  HiDPI screen too.
 - **Memory:** no speed/type, because there's no DMI memory table on Apple
   Silicon. macOS shows only the size there too, so this already matched.
 
@@ -146,8 +162,7 @@ push the tag right after merging (the release workflow redeploys the site too).
 
 - README "What macabout shows" table: the Machine model and Processor rows
   should mention the device tree (Apple Silicon), and a note that Apple
-  Silicon shows `Chip` and no `Graphics` row, as macOS does. A screenshot from
-  Asahi would show it off.
+  Silicon shows `Chip` and no `Graphics` row, as macOS does.
 - README: Fedora is now named where the README says which distros are
   supported (quick-install line, compatibility table, "Running from source"
   intro). Still apt-only there: the from-source package line. The Fedora

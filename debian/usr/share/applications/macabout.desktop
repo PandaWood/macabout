@@ -2,7 +2,8 @@
 Name=About This Computer
 Comment=System information dialog
 Exec=macabout
-Icon=computer
+Icon=macabout
+StartupWMClass=Macabout
 Terminal=false
 Type=Application
 Categories=System;Utility;

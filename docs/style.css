@@ -201,6 +201,7 @@ h3 { margin: 0; font-size: 20px; }
     gap: clamp(32px, 5vw, 72px);
     margin-top: 32px;
 }
+.windows { display: grid; gap: 32px; }
 .split .window { max-width: 647px; }
 
 .specs {

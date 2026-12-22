@@ -19,6 +19,7 @@ BuildRequires:  desktop-file-utils
 Requires:       python3
 Requires:       python3-tkinter
 Requires:       pciutils
+Requires:       hicolor-icon-theme
 # Higher-quality distro icon scaling (PIL.ImageTk lives in -tk).
 Recommends:     python3-pillow-tk
 # rsvg-convert, for distro icons that only ship as SVG.
@@ -52,6 +53,8 @@ find %{buildroot}%{_prefix}/lib/%{name} -name __pycache__ -type d -exec rm -rf {
 install -Dm755 arch/macabout.sh %{buildroot}%{_bindir}/%{name}
 install -Dm644 debian/usr/share/applications/macabout.desktop \
   %{buildroot}%{_datadir}/applications/%{name}.desktop
+install -Dm644 %{name}/data/app-icon/%{name}.svg \
+  %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
 
 %check
 desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
@@ -62,6 +65,7 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %{_bindir}/%{name}
 %{_prefix}/lib/%{name}/
 %{_datadir}/applications/%{name}.desktop
+%{_datadir}/icons/hicolor/scalable/apps/%{name}.svg
 
 %changelog
 @CHANGELOG@

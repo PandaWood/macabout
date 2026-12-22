@@ -4,9 +4,9 @@
 
 If you're on a re-purposed Mac and need to see a simple system summary, this makes complete sense.
 
-| Kubuntu | CachyOS |
-|:---:|:---:|
-| <img src="img/macabout-kubuntu-dark.png" width="400" alt="macabout on Kubuntu"> | <img src="img/macabout-cachyos-dark.png" width="400" alt="macabout on CachyOS"> |
+| Kubuntu | CachyOS | Fedora Asahi Remix |
+|:---:|:---:|:---:|
+| <img src="img/macabout-kubuntu-dark.png" width="300" alt="macabout on Kubuntu"> | <img src="img/macabout-cachyos-dark.png" width="300" alt="macabout on CachyOS"> | <img src="img/macabout-fedora-dark.png" width="300" alt="macabout on Fedora Asahi Remix"> |
 
 ## Installing on Linux
 

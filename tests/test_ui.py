@@ -1,7 +1,7 @@
-"""Tests for macabout.ui — the GTK settings reader."""
+"""Tests for macabout.ui — the GTK settings reader, copy text and bottom spacing."""
 from __future__ import annotations
 
-from macabout.ui import _build_copy_text, _gtk_setting
+from macabout.ui import _APP_ICON_DIR, _APP_ICON_SIZES, _COPY_BTN_LIFT, _VERSION_MARGIN, _bottom_band, _build_copy_text, _gtk_setting
 
 KEY = "gtk-application-prefer-dark-theme"
 
@@ -54,3 +54,25 @@ class TestCopyText:
             "  Chip  Apple M1",
             "Memory  16 GB",
         ])
+
+
+class TestBottomBand:
+    def test_normal_dpi(self):
+        assert _bottom_band(row_count=3, version_h=15) == 82
+        assert _bottom_band(row_count=2, version_h=15) == 60
+
+    def test_copy_button_clears_the_version_label_on_hidpi(self):
+        # 30 px is the label on a 13-inch MacBook Pro's screen (168 dpi).
+        for rows in (2, 3):
+            for version_h in (30, 45):
+                button_bottom = _bottom_band(rows, version_h) - _COPY_BTN_LIFT
+                assert button_bottom >= version_h + _VERSION_MARGIN
+
+
+def test_app_icon_files_ship_with_the_package():
+    # The packages install macabout.svg for the menu entry; the window loads the PNGs.
+    assert (_APP_ICON_DIR / "macabout.svg").is_file()
+    for size in _APP_ICON_SIZES:
+        png = (_APP_ICON_DIR / f"macabout-{size}.png").read_bytes()
+        assert png[:8] == b"\x89PNG\r\n\x1a\n"
+        assert int.from_bytes(png[16:20], "big") == size
