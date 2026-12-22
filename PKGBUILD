@@ -17,7 +17,7 @@ source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 # tag (which must match macabout/__init__.py) before the PKGBUILD is attached
 # to the release and pushed to the AUR. Build with that stamped copy, not this
 # template.
-sha256sums=('dd12e9620b4203def4ead5c80401b1f2bce058f8afd7e9fdd43d5c06fd81e74d')
+sha256sums=('c576dbccc913ff22cefe9f1a519478113a535a02359c420009846d52504329d9')
 
 package() {
   cd "$srcdir/$pkgname-$pkgver"
