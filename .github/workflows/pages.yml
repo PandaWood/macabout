@@ -1,8 +1,6 @@
 name: Pages
 
-# Redeploys the landing page and install.sh when they change on main, so an
-# edit to either doesn't need a release. The PKGBUILD on the site is left as
-# the last release published it.
+# Redeploys the landing page and install.sh without a release
 
 on:
   push:

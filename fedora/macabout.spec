@@ -1,10 +1,6 @@
-# A template: build-rpm.sh fills in the version and the changelog entry from
-# macabout/__init__.py, the one place the version is set. Build with
-# build-rpm.sh, not rpmbuild on this file.
+# Template: build with build-rpm.sh, which fills in the version and changelog.
 Name:           macabout
 Version:        @VERSION@
-# Built with dist undefined (see build-rpm.sh), so the release RPM is named
-# macabout-X.Y.Z-1.noarch.rpm and isn't tied to one Fedora release.
 Release:        1%{?dist}
 Summary:        About This Computer dialog, Apple-style
 
@@ -20,11 +16,11 @@ Requires:       python3
 Requires:       python3-tkinter
 Requires:       pciutils
 Requires:       hicolor-icon-theme
-# Higher-quality distro icon scaling (PIL.ImageTk lives in -tk).
+# Distro icon scaling
 Recommends:     python3-pillow-tk
-# rsvg-convert, for distro icons that only ship as SVG.
+# rsvg-convert, for SVG distro icons
 Recommends:     librsvg2-tools
-# udevadm, for memory speed and type.
+# udevadm, for memory speed and type
 Recommends:     systemd-udev
 
 %description
@@ -37,14 +33,10 @@ Translates raw Linux hardware identifiers into clean marketing names.
 %autosetup
 
 %build
-# Pure Python; nothing to build.
+# Nothing to build
 
 %install
-# Same layout as the Arch package: the package tree lives outside the
-# versioned site-packages directory (/usr/lib/python3.X/site-packages), so a
-# Python minor-version bump in a Fedora upgrade doesn't orphan the install.
-# The launcher sets PYTHONPATH to match. Staying out of site-packages also
-# keeps rpm from pinning the package to one python(abi).
+# Outside site-packages, so a Python upgrade doesn't orphan the install.
 install -d %{buildroot}%{_prefix}/lib/%{name}
 cp -r %{name} %{buildroot}%{_prefix}/lib/%{name}/
 find %{buildroot}%{_prefix}/lib/%{name} -name __pycache__ -type d -exec rm -rf {} +

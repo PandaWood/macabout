@@ -62,7 +62,7 @@ class TestBottomBand:
         assert _bottom_band(row_count=2, version_h=15) == 60
 
     def test_copy_button_clears_the_version_label_on_hidpi(self):
-        # 30 px is the label on a 13-inch MacBook Pro's screen (168 dpi).
+        # 30 px: a 13-inch MacBook Pro's screen (168 dpi)
         for rows in (2, 3):
             for version_h in (30, 45):
                 button_bottom = _bottom_band(rows, version_h) - _COPY_BTN_LIFT
@@ -70,7 +70,6 @@ class TestBottomBand:
 
 
 def test_app_icon_files_ship_with_the_package():
-    # The packages install macabout.svg for the menu entry; the window loads the PNGs.
     assert (_APP_ICON_DIR / "macabout.svg").is_file()
     for size in _APP_ICON_SIZES:
         png = (_APP_ICON_DIR / f"macabout-{size}.png").read_bytes()

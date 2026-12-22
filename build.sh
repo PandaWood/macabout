@@ -14,7 +14,6 @@ mkdir -p "${BUILD}/usr/share/applications"
 mkdir -p "${BUILD}/usr/share/icons/hicolor/scalable/apps"
 mkdir -p "${BUILD}/usr/lib/python3/dist-packages"
 
-# The control file's version comes from macabout/__init__.py.
 grep -q '^Version: @VERSION@$' debian/DEBIAN/control || {
   echo "debian/DEBIAN/control must say 'Version: @VERSION@'; set the version in macabout/__init__.py"
   exit 1

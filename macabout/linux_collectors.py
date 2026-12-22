@@ -55,12 +55,11 @@ def get_processor_raw() -> str | None:
     for line in content.splitlines():
         if line.startswith("model name"):
             return line.split(":", 1)[1].strip()
-    # Apple Silicon: the chip's name, as macOS gives it, rather than lscpu's core names.
+    # Before lscpu, which gives Apple's core names rather than the chip
     chip = _apple_chip()
     if chip:
         return chip
-    # ARM kernels list part numbers, not a model name; lscpu turns them into names.
-    # LC_ALL=C keeps its labels in English.
+    # ARM kernels list part numbers; lscpu names them. LC_ALL=C keeps its labels in English.
     out = _run(["lscpu"], env={**os.environ, "LC_ALL": "C"})
     return _parse_lscpu_model(out) if out else None
 
@@ -118,8 +117,7 @@ def _parse_meminfo_total_mb(content: str) -> int | None:
 
 
 def _parse_udev_memory(output: str) -> dict:
-    """Type and speed of the first populated slot, from the MEMORY_DEVICE_<n>_* properties udev
-    reads from the firmware's memory table at boot (systemd 248 and later)."""
+    """Type and speed of the first populated slot (needs systemd 248 or later)."""
     slots: dict[int, dict[str, str]] = {}
     for line in output.splitlines():
         key, _, value = line.partition("=")
@@ -247,8 +245,7 @@ def _device_tree_model() -> str | None:
 
 
 def _apple_model(dt_model: str | None) -> str | None:
-    """An Apple Silicon Mac's name as macOS shows it, from the device tree Asahi Linux ships:
-    "Apple MacBook Pro (13-inch, M1, 2020)" -> "MacBook Pro (13-inch, M1, 2020)"."""
+    """"Apple MacBook Pro (13-inch, M1, 2020)" -> "MacBook Pro (13-inch, M1, 2020)"."""
     if dt_model and dt_model.startswith("Apple "):
         return dt_model[len("Apple "):].strip() or None
     return None
@@ -256,8 +253,7 @@ def _apple_model(dt_model: str | None) -> str | None:
 
 def get_machine_model() -> str | None:
     dt_model = _device_tree_model()
-    # On Apple Silicon the firmware's DMI table has only the identifier ("MacBookPro17,1"),
-    # and the device tree the marketing name, so the device tree wins there.
+    # On Apple Silicon, DMI has only the identifier ("MacBookPro17,1")
     return (
         _apple_model(dt_model)
         or _dmi_string("product_name", "system product name")
@@ -265,7 +261,7 @@ def get_machine_model() -> str | None:
     )
 
 
-# Apple Silicon SoCs by device-tree id, for the chips Asahi Linux runs on.
+# By device-tree id
 _APPLE_SOCS = {
     "t8103": "M1",
     "t6000": "M1 Pro",
@@ -279,15 +275,14 @@ _APPLE_SOCS = {
 
 
 def _parse_apple_chip(compatible: list[str], model: str | None) -> str | None:
-    """"Apple M1 Pro", from the device tree's compatible list ("apple,j314s", "apple,t6000",
-    "apple,arm-platform") and its model. None when this isn't an Apple Silicon Mac."""
+    """"Apple M1 Pro" from ["apple,j314s", "apple,t6000", ...]; None if not an Apple Silicon Mac."""
     socs = [c.split(",", 1)[1] for c in compatible if c.startswith("apple,")]
     if not socs:
         return None
     for soc in socs:
         if soc in _APPLE_SOCS:
             return f"Apple {_APPLE_SOCS[soc]}"
-    # A newer chip than the table knows: Apple's model names carry it ("Mac mini (M4, 2024)").
+    # Not in the table: take it from the model name, "Mac mini (M4, 2024)"
     m = re.search(r"\b(M\d+(?: (?:Pro|Max|Ultra))?)\b", model or "")
     return f"Apple {m.group(1)}" if m else None
 

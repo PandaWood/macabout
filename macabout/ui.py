@@ -21,9 +21,8 @@ _DARK  = _Palette(bg="#242424", fg="#F2F2F2", subtle="#AAAAAA", ver="#666666")
 
 
 def _gtk_setting(text: str, key: str) -> str | None:
-    """A key's value in the [Settings] group of a GTK settings.ini, a GLib key file: '#'
-    comments, key=value lines, group and key names case-sensitive, the last of a repeated key
-    winning. Unlike configparser, never raises on a file GTK itself accepts."""
+    """A key's value in a GTK settings.ini. Unlike configparser, never raises on a file GTK
+    accepts."""
     in_settings = False
     value = None
     for line in text.splitlines():
@@ -141,8 +140,7 @@ _BRAND_COLORS: dict[str, str] = {
 }
 
 
-# macabout's own icon, for the title bar and taskbar. PNGs rendered from
-# macabout.svg beside them, because Tk 8.6 can't read SVG:
+# Tk 8.6 can't read SVG, so these are rendered from macabout.svg:
 #   rsvg-convert -w 48 -h 48 macabout.svg -o macabout-48.png
 _APP_ICON_DIR = Path(__file__).parent / "data" / "app-icon"
 _APP_ICON_SIZES = (128, 48, 32, 16)
@@ -190,9 +188,7 @@ def _find_system_icon(distro_id: str, logo_id: str = "") -> str | None:
         "/usr/share/icons/hicolor/48x48/apps",
         "/usr/share/icons/hicolor/scalable/apps",
         "/usr/share/pixmaps",
-        # Some distros drop their logo loose in the icon root rather than in a
-        # theme directory — CachyOS ships /usr/share/icons/cachyos.svg. Last so
-        # that properly themed icons still win.
+        # CachyOS puts its logo here, outside any theme
         "/usr/share/icons",
     ]
     for name in candidates:
@@ -216,9 +212,7 @@ def _svg_to_photoimage(path: str, size: int) -> tk.PhotoImage | None:
         from PIL import Image, ImageTk
     except ImportError:
         Image = ImageTk = None
-    # With Pillow we render at 2x and downsample for a crisper result. Without
-    # it, render at the exact size instead — Tk 8.6 reads PNG natively, so an
-    # SVG logo still works on a system with no Pillow installed.
+    # With Pillow, render at 2x and downsample for a crisper result
     render_size = size * 2 if Image else size
     tmp = tempfile.NamedTemporaryFile(suffix=".png", delete=False)
     tmp.close()
@@ -305,43 +299,36 @@ def _make_icon_widget(
     return c
 
 
-# Single definition of the spec rows — used by both the grid and the copy text.
-# Each entry is (display_label, display_dict_key).
+# (label, display key)
 _SPEC_ROWS: tuple[tuple[str, str], ...] = (
     ("Processor",     "processor"),
     ("Memory",        "memory"),
     ("Graphics",      "graphics"),
 )
 
-# On Apple Silicon macOS names the chip, which is the processor and the
-# graphics both, so it shows "Chip" and no "Graphics" row.
+# macOS shows "Chip" and no "Graphics" on Apple Silicon
 _APPLE_SILICON_ROWS: tuple[tuple[str, str], ...] = (
     ("Chip",          "processor"),
     ("Memory",        "memory"),
 )
 
 
-# Space below the spec rows, for the copy button and the version label. The
-# two-row Apple Silicon layout would otherwise look bottom-heavy, so it gets
-# less; the copy button moves down with it, staying clear of the version label.
+# Space below the spec rows; less for the two-row Apple Silicon layout
 _BOTTOM_BAND = 82
 _BOTTOM_BAND_SHORT = 60
-# The copy button's bottom edge sits this far below the rows (it's 26 px tall,
-# so its top is 12 px below them), whatever the band's height.
+# From the rows down to the copy button's bottom edge
 _COPY_BTN_LIFT = 38
-# The version label's bottom edge, above the window's.
+# From the version label down to the window's edge
 _VERSION_MARGIN = 6
 
 
 def _bottom_band(row_count: int, version_h: int) -> int:
-    """version_h is the version label's height: text grows with the display's DPI and these
-    pixel sizes don't, so on a HiDPI screen the band grows to keep the button off the label."""
+    """Grows with the version label, which is taller on HiDPI, to keep the copy button off it."""
     band = _BOTTOM_BAND if row_count > 2 else _BOTTOM_BAND_SHORT
     return max(band, _COPY_BTN_LIFT + version_h + _VERSION_MARGIN)
 
 
 def _spec_rows(display: dict) -> list[tuple[str, str]]:
-    """(label, value) for each spec row, laid out as macOS would for this machine."""
     spec = _APPLE_SILICON_ROWS if display.get("apple_silicon") else _SPEC_ROWS
     return [(label, display[key]) for label, key in spec]
 
@@ -369,8 +356,7 @@ def show_dialog(display: dict, dark: bool) -> None:
     SUBTLE_FG = palette.subtle
     ver_color = palette.ver
 
-    # The class name matches StartupWMClass in macabout.desktop, which is how the
-    # desktop ties the window to its menu entry.
+    # Matches StartupWMClass in macabout.desktop
     root = tk.Tk(className="Macabout")
     root.title("About This Computer")
     _set_window_icon(root)

@@ -2,7 +2,7 @@
 # Builds the Fedora package: build/macabout-VERSION-1.noarch.rpm
 #
 # Needs: sudo dnf install rpm-build python3-devel desktop-file-utils
-# Off Fedora, run it in a container (this is what the release workflow does):
+# Off Fedora, use a container:
 #   podman run --rm -v "$PWD:/src:Z" -w /src fedora:latest bash -c \
 #     'dnf install -y rpm-build python3-devel desktop-file-utils && ./build-rpm.sh'
 set -euo pipefail
@@ -25,8 +25,7 @@ SPEC="${TOP}/SPECS/macabout.spec"
 rm -rf "${TOP}" build/macabout-*.rpm
 mkdir -p "${TOP}/SOURCES" "${TOP}/SPECS"
 
-# The version lives only in macabout/__init__.py: stamp it into a copy of the
-# spec, with a changelog entry that points at the release notes on GitHub.
+# Fill in the spec's version and changelog.
 for placeholder in @VERSION@ @CHANGELOG@; do
   grep -q "${placeholder}" fedora/macabout.spec || {
     echo "fedora/macabout.spec must contain ${placeholder}; set the version in macabout/__init__.py"
@@ -42,17 +41,14 @@ spec = spec.replace("@VERSION@", os.environ["VERSION"]).replace("@CHANGELOG@", o
 open(sys.argv[2], "w").write(spec)
 ' fedora/macabout.spec "${SPEC}"
 
-# The spec's Source0 is GitHub's tag tarball, which unpacks to macabout-VERSION/.
-# Make the same layout from the working tree, so this builds the code as it is
-# now, without a tag having been published. List here anything new the spec's
-# %install uses.
+# Same layout as GitHub's tag tarball (Source0), but from the working tree.
+# Add any new file the spec's %install uses.
 tar -czf "${TOP}/SOURCES/macabout-${VERSION}.tar.gz" \
   --exclude=__pycache__ \
   --transform "s,^,macabout-${VERSION}/," \
   macabout arch/macabout.sh debian/usr/share/applications/macabout.desktop LICENSE README.md
 
-# dist is left empty: the package is noarch and its dependencies are named the
-# same across Fedora releases, so one RPM serves them all.
+# Empty dist: one RPM serves every Fedora release.
 rpmbuild -bb "${SPEC}" \
   --define "_topdir ${TOP}" \
   --define "dist %{nil}"

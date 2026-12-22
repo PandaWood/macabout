@@ -86,11 +86,8 @@ def format_memory(total_mb: int, speed_mhz: int | None, type_: str | None) -> st
 
 
 def _format_vram(vram_mb: int) -> str:
-    # The AMD sysfs fallback reports *usable* VRAM, which sits just under the
-    # marketing figure because firmware reserves a slice — an 8 GB card reads
-    # as 8176 MB. Snap to the nearest GB when we're within 3% of it, so those
-    # land on the round number macOS would show. Genuinely fractional sizes
-    # (a 1.5 GB card at 1536 MB) stay in MB.
+    # AMD reports usable VRAM, so an 8 GB card reads as 8176 MB: snap to the
+    # nearest GB within 3%. A 1.5 GB card stays 1536 MB.
     gb = round(vram_mb / 1024)
     if gb and abs(vram_mb - gb * 1024) <= 0.03 * gb * 1024:
         return f"{gb} GB"
@@ -127,7 +124,6 @@ def format_graphics(gpu_raw: str, pci_id: str | None, vram_mb: int | None = None
 
 
 def is_apple_silicon(processor: str) -> bool:
-    """Whether the formatted processor is an Apple M-series chip ("Apple M1", "Apple M2 Max")."""
     return bool(re.match(r"Apple\s+M\d", processor))
 
 

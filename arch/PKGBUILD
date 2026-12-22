@@ -13,20 +13,14 @@ optdepends=(
   'librsvg: SVG distro icon rendering'
 )
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-# pkgver and sha256sums are stamped by .github/workflows/release.yml from the
-# tag (which must match macabout/__init__.py) before the PKGBUILD is attached
-# to the release and pushed to the AUR. Build with that stamped copy, not this
-# template.
+# Template: the release workflow fills in pkgver and sha256sums. Build with the
+# copy attached to the release.
 sha256sums=('SKIP')
 
 package() {
   cd "$srcdir/$pkgname-$pkgver"
 
-  # The package tree deliberately lives outside the versioned site-packages
-  # directory (/usr/lib/python3.X/site-packages) so that a Python minor-version
-  # bump doesn't orphan the install and force a rebuild. The /usr/bin launcher
-  # sets PYTHONPATH to match. Data files still resolve, because both lookups
-  # (formatters.py, ui.py) are relative to Path(__file__).parent.
+  # Outside site-packages, so a Python upgrade doesn't orphan the install.
   install -d "$pkgdir/usr/lib/macabout"
   cp -r macabout "$pkgdir/usr/lib/macabout/"
   find "$pkgdir/usr/lib/macabout" -name __pycache__ -type d -exec rm -rf {} +

@@ -11,9 +11,7 @@ jobs:
     permissions:
       contents: write
 
-    # The `secrets` context is not available in a step-level `if`, so surface
-    # it as an env var to let the AUR publish step skip itself until the
-    # secrets are configured.
+    # A step's `if` can't read secrets, so the AUR step checks this instead
     env:
       AUR_KEY_SET: ${{ secrets.AUR_SSH_PRIVATE_KEY != '' }}
 
@@ -41,8 +39,7 @@ jobs:
       - name: Build .deb
         run: ./build.sh
 
-      # After build.sh, which empties build/. Built in a Fedora container so
-      # the spec gets Fedora's rpm macros (%py_byte_compile and friends).
+      # Must follow build.sh, which empties build/
       - name: Build .rpm
         run: |
           docker run --rm -v "$PWD:/src" -w /src fedora:latest bash -c \

@@ -31,8 +31,6 @@ jobs:
           print(f'All .py files OK')
           "
 
-      # The version is set only in macabout/__init__.py; the build scripts and
-      # the release workflow stamp it into these templates.
       - name: Validate packaging files take the version from macabout/__init__.py
         run: |
           grep -q '^Version: @VERSION@$' debian/DEBIAN/control
@@ -59,8 +57,6 @@ jobs:
               print(f'  {k}: {v}')
           "
 
-  # Builds the Fedora package from the spec, so a broken spec shows up here
-  # rather than at release time.
   rpm:
     runs-on: ubuntu-latest
     container: fedora:latest
@@ -73,7 +69,6 @@ jobs:
       - name: Build .rpm
         run: ./build-rpm.sh
 
-      # The spec as built, with its version filled in. rpmlint exits non-zero
-      # on errors only; warnings are printed but pass.
+      # Fails on errors only, not warnings
       - name: Lint .rpm
         run: rpmlint build/rpm/SPECS/macabout.spec build/macabout-*.noarch.rpm

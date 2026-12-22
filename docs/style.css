@@ -1,6 +1,3 @@
-/* The page is a desktop with macabout open on it: a wallpaper band with a
-   panel along the top and the window itself, then the window's own grey
-   below, with its grey right-aligned labels beside their values. */
 :root {
     color-scheme: light dark;
     --bg: light-dark(#ececec, #1e1e1e);
@@ -10,14 +7,12 @@
     --label: light-dark(#5f5f64, #a1a1a6);
     --rule: light-dark(#cfcfd2, #3a3a3a);
     --link: light-dark(#0b5fcc, #74b3ff);
-    /* The wallpaper: two neighbouring hues, deeper at night. */
     --desk-a: light-dark(#1b5d8f, #0d2c45);
     --desk-b: light-dark(#138088, #0b4247);
     --gutter: max(5vw, 16px);
 }
 
-/* Macs get their own San Francisco; everyone else gets Inter, the closest
-   freely licensed match (SIL Open Font License), served from this folder. */
+/* Inter, for systems without San Francisco (SIL Open Font License) */
 @font-face {
     font-family: 'Inter';
     font-style: normal;
@@ -123,7 +118,6 @@ h1 {
     border: 1px solid rgb(255 255 255 / 0.2);
     border-radius: 8px;
 }
-/* Wraps rather than scrolls, so the whole command is always in view. */
 .command pre {
     flex: 1;
     margin: 0;
@@ -193,7 +187,6 @@ h3 { margin: 0; font-size: 20px; }
 
 .others { margin-top: 28px; }
 
-/* The window's own layout: grey labels, right-aligned, against a line. */
 .split {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
