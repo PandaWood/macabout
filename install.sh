@@ -1,13 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# macabout installer script
 # Usage: curl -sSL https://pandawood.github.io/macabout/install.sh | bash
-#
-# Run this as your normal user, NOT under sudo — the script calls sudo itself
-# where it needs root. On Arch this is a hard requirement, because makepkg
-# refuses to run as root. Piping to `sudo bash` still works on Debian and
-# Fedora for anyone with the old command bookmarked.
+# Run as your normal user, not with sudo: makepkg refuses to run as root.
 
 REPO="PandaWood/macabout"
 API="https://api.github.com/repos/${REPO}/releases/latest"
@@ -28,8 +23,6 @@ else
   SUDO="sudo"
 fi
 
-# Which install path to take. Everything that isn't recognised falls back to
-# the "run from source" instructions in the README.
 detect_family() {
   if [ ! -r /etc/os-release ]; then
     echo "unknown"
@@ -41,8 +34,6 @@ detect_family() {
     case "$id" in
       debian | ubuntu) echo "debian"; return ;;
       arch | cachyos | manjaro | endeavouros) echo "arch"; return ;;
-      # Fedora's derivatives (Asahi Remix, Nobara, Ultramarine…) carry
-      # ID_LIKE=fedora, and so do RHEL and its rebuilds.
       fedora) echo "fedora"; return ;;
     esac
   done
@@ -92,8 +83,6 @@ install_fedora() {
   chmod 644 "$rpm"
 
   echo "📦 Installing macabout..."
-  # dnf resolves the dependencies itself, upgrades an older macabout, and
-  # does nothing if this version is already installed.
   $SUDO dnf install -y "$rpm"
 }
 
@@ -130,9 +119,7 @@ install_arch() {
   curl -sSL "$url" -o "${TEMP_DIR}/PKGBUILD"
   cd "$TEMP_DIR"
 
-  # Install the dependencies and the built package with pacman ourselves
-  # rather than with makepkg -si: makepkg runs `sudo -k pacman`, which ignores
-  # the cached password and asks for it again at each step.
+  # Not makepkg -si: it runs `sudo -k pacman`, which asks for the password each time.
   local deps
   # shellcheck disable=SC1091,SC2154
   deps="$(set +u; source ./PKGBUILD && printf '%s\n' "${depends[@]}" "${makedepends[@]}")"
@@ -154,9 +141,6 @@ case "$FAMILY" in
   debian)
     ;;
   fedora)
-    # Atomic desktops (Silverblue, Kinoite, Bazzite…) have a read-only /usr
-    # and no working dnf install; packages are layered with rpm-ostree, which
-    # needs a reboot. Not handled here yet.
     if [ -e /run/ostree-booted ]; then
       echo "ℹ️  Fedora atomic desktops (Silverblue, Kinoite, Bazzite…) aren't"
       echo "   supported by this installer yet. Download the .rpm from"
@@ -184,9 +168,8 @@ case "$FAMILY" in
     ;;
 esac
 
-# Prime the sudo credential cache up front. sudo reads its prompt from the
-# terminal, so this works even though stdin is the piped script — but pacman
-# and apt prompts would read EOF, hence --noconfirm / -y throughout.
+# Ask for the password once, up front. stdin is the piped script, so other
+# prompts can't be answered: hence --noconfirm and -y above.
 if [ -n "$SUDO" ]; then
   if ! $SUDO -v; then
     echo "❌ Error: this installer needs sudo access."
