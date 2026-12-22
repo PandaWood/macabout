@@ -141,6 +141,24 @@ _BRAND_COLORS: dict[str, str] = {
 }
 
 
+# macabout's own icon, for the title bar and taskbar. PNGs rendered from
+# macabout.svg beside them, because Tk 8.6 can't read SVG:
+#   rsvg-convert -w 48 -h 48 macabout.svg -o macabout-48.png
+_APP_ICON_DIR = Path(__file__).parent / "data" / "app-icon"
+_APP_ICON_SIZES = (128, 48, 32, 16)
+
+
+def _set_window_icon(root: tk.Tk) -> None:
+    try:
+        root._icons = [  # kept on root to prevent GC
+            tk.PhotoImage(master=root, file=str(_APP_ICON_DIR / f"macabout-{size}.png"))
+            for size in _APP_ICON_SIZES
+        ]
+        root.iconphoto(True, *root._icons)
+    except tk.TclError:
+        pass  # the window manager's default icon will do
+
+
 def _pick_font(root: tk.Tk) -> str:
     available = set(tkfont.families(root))
     for name in FONT_CANDIDATES:
@@ -311,10 +329,15 @@ _BOTTOM_BAND_SHORT = 60
 # The copy button's bottom edge sits this far below the rows (it's 26 px tall,
 # so its top is 12 px below them), whatever the band's height.
 _COPY_BTN_LIFT = 38
+# The version label's bottom edge, above the window's.
+_VERSION_MARGIN = 6
 
 
-def _bottom_band(row_count: int) -> int:
-    return _BOTTOM_BAND if row_count > 2 else _BOTTOM_BAND_SHORT
+def _bottom_band(row_count: int, version_h: int) -> int:
+    """version_h is the version label's height: text grows with the display's DPI and these
+    pixel sizes don't, so on a HiDPI screen the band grows to keep the button off the label."""
+    band = _BOTTOM_BAND if row_count > 2 else _BOTTOM_BAND_SHORT
+    return max(band, _COPY_BTN_LIFT + version_h + _VERSION_MARGIN)
 
 
 def _spec_rows(display: dict) -> list[tuple[str, str]]:
@@ -346,15 +369,27 @@ def show_dialog(display: dict, dark: bool) -> None:
     SUBTLE_FG = palette.subtle
     ver_color = palette.ver
 
-    root = tk.Tk()
+    # The class name matches StartupWMClass in macabout.desktop, which is how the
+    # desktop ties the window to its menu entry.
+    root = tk.Tk(className="Macabout")
     root.title("About This Computer")
+    _set_window_icon(root)
     root.configure(bg=BG_COLOR)
     root.resizable(False, False)
 
     family = _pick_font(root)
 
     rows = _spec_rows(display)
-    band = _bottom_band(len(rows))
+
+    version_lbl = tk.Label(
+        root,
+        text=f"macabout v{__version__}",
+        font=(family, 8),
+        bg=BG_COLOR,
+        fg=ver_color,
+    )
+    version_lbl.place(relx=1.0, rely=1.0, anchor="se", x=-8, y=-_VERSION_MARGIN)
+    band = _bottom_band(len(rows), version_lbl.winfo_reqheight())
 
     main = tk.Frame(root, bg=BG_COLOR)
     main.pack(fill="both", expand=True, padx=16, pady=(16, band))
@@ -422,14 +457,6 @@ def show_dialog(display: dict, dark: bool) -> None:
             wraplength=520,
             justify="left",
         ).grid(row=i, column=1, sticky="w", pady=4)
-
-    tk.Label(
-        root,
-        text=f"macabout v{__version__}",
-        font=(family, 8),
-        bg=BG_COLOR,
-        fg=ver_color,
-    ).place(relx=1.0, rely=1.0, anchor="se", x=-8, y=-6)
 
     copy_text = _build_copy_text(display)
     btn_size = 26
