@@ -11,12 +11,13 @@ curl -sSL https://pandawood.github.io/macabout/install.sh | bash
 ```
 
 The script detects the distro family from `/etc/os-release` and takes one of
-two paths:
+three paths:
 
 | Family                               | What it does                                                                 |
 |--------------------------------------|------------------------------------------------------------------------------|
 | Debian, Ubuntu, Mint, Zorin…         | Downloads the latest `.deb` from Releases, installs with `dpkg` + `apt-get -f` |
 | Arch, CachyOS, Manjaro, EndeavourOS… | `paru`/`yay` from the AUR, or builds the release `PKGBUILD` and installs it with `pacman -U` |
+| Fedora, Fedora Asahi Remix…          | Downloads the latest `.noarch.rpm` from Releases, installs with `dnf install` |
 
 Anything else gets pointed at the README's "Running from source" section.
 
@@ -76,8 +77,10 @@ git push origin main
 
 ### 4. Create a Release
 
-The version must match in three places before tagging — `macabout/__init__.py`,
-`debian/DEBIAN/control` and `arch/PKGBUILD`. CI fails the build if they drift.
+Set the version in `macabout/__init__.py` — the only place it lives — and tag
+to match (the workflow fails if they differ). `debian/DEBIAN/control`,
+`arch/PKGBUILD` and `fedora/macabout.spec` say `@VERSION@`; the build scripts
+and the release workflow fill it in.
 
 ```bash
 git tag v1.0.10
@@ -85,10 +88,10 @@ git push origin v1.0.10
 ```
 
 The workflow will:
-- Build the .deb
+- Build the .deb, and the .rpm in a Fedora container
 - Stamp `arch/PKGBUILD` with the tag version and the source tarball's sha256
 - Push the PKGBUILD to the AUR
-- Create a GitHub Release with the .deb, the PKGBUILD and install.sh
+- Create a GitHub Release with the .deb, the .rpm, the PKGBUILD and install.sh
 - Deploy install.sh, the PKGBUILD and index.html to GitHub Pages
 
 ### 5. Test It

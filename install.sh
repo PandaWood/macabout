@@ -6,8 +6,8 @@ set -euo pipefail
 #
 # Run this as your normal user, NOT under sudo — the script calls sudo itself
 # where it needs root. On Arch this is a hard requirement, because makepkg
-# refuses to run as root. Piping to `sudo bash` still works on Debian for
-# anyone with the old command bookmarked.
+# refuses to run as root. Piping to `sudo bash` still works on Debian and
+# Fedora for anyone with the old command bookmarked.
 
 REPO="PandaWood/macabout"
 API="https://api.github.com/repos/${REPO}/releases/latest"
@@ -41,6 +41,9 @@ detect_family() {
     case "$id" in
       debian | ubuntu) echo "debian"; return ;;
       arch | cachyos | manjaro | endeavouros) echo "arch"; return ;;
+      # Fedora's derivatives (Asahi Remix, Nobara, Ultramarine…) carry
+      # ID_LIKE=fedora, and so do RHEL and its rebuilds.
+      fedora) echo "fedora"; return ;;
     esac
   done
   echo "unknown"
@@ -72,6 +75,26 @@ install_debian() {
   # dpkg exits non-zero when dependencies are missing; apt-get -f resolves them.
   $SUDO dpkg -i "$deb" || true
   $SUDO apt-get install -f -y
+}
+
+install_fedora() {
+  echo "🔍 Fetching latest macabout release..."
+  local url rpm
+  url="$(fetch_asset_url '\.noarch\.rpm')"
+  if [ -z "$url" ]; then
+    echo "❌ Error: Could not find an .rpm in the latest release"
+    exit 1
+  fi
+
+  rpm="${TEMP_DIR}/$(basename "$url")"
+  echo "📥 Downloading $(basename "$url")..."
+  curl -sSL "$url" -o "$rpm"
+  chmod 644 "$rpm"
+
+  echo "📦 Installing macabout..."
+  # dnf resolves the dependencies itself, upgrades an older macabout, and
+  # does nothing if this version is already installed.
+  $SUDO dnf install -y "$rpm"
 }
 
 install_arch() {
@@ -129,6 +152,19 @@ FAMILY="$(detect_family)"
 
 case "$FAMILY" in
   debian)
+    ;;
+  fedora)
+    # Atomic desktops (Silverblue, Kinoite, Bazzite…) have a read-only /usr
+    # and no working dnf install; packages are layered with rpm-ostree, which
+    # needs a reboot. Not handled here yet.
+    if [ -e /run/ostree-booted ]; then
+      echo "ℹ️  Fedora atomic desktops (Silverblue, Kinoite, Bazzite…) aren't"
+      echo "   supported by this installer yet. Download the .rpm from"
+      echo "   https://github.com/${REPO}/releases/latest and layer it with:"
+      echo ""
+      echo "   rpm-ostree install ./macabout-*.noarch.rpm"
+      exit 0
+    fi
     ;;
   arch)
     if [ -z "$SUDO" ]; then

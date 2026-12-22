@@ -1,27 +1,19 @@
-/* The page borrows the layout of the window it describes: the window's
-   own grey as the background, the Mac's typeface, and grey
-   right-aligned labels beside their values. */
+/* The page is a desktop with macabout open on it: a wallpaper band with a
+   panel along the top and the window itself, then the window's own grey
+   below, with its grey right-aligned labels beside their values. */
 :root {
-    --window: #ececec;
-    --well: #ffffff;
-    --ink: #1d1d1f;
-    --label: #68686d;
-    --rule: #d0d0d0;
-    --link: #0b5fcc;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 18px 40px -12px rgba(0, 0, 0, 0.35);
-    --label-col: 8.5rem;
-    --gap: 1.5rem;
-}
-@media (prefers-color-scheme: dark) {
-    :root {
-        --window: #222222;
-        --well: #141414;
-        --ink: #f2f2f2;
-        --label: #9c9ca1;
-        --rule: #3a3a3a;
-        --link: #74b3ff;
-        --shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 18px 40px -12px rgba(0, 0, 0, 0.8);
-    }
+    color-scheme: light dark;
+    --bg: light-dark(#ececec, #1e1e1e);
+    --alt: light-dark(#e2e2e4, #262626);
+    --well: light-dark(#ffffff, #141414);
+    --ink: light-dark(#1d1d1f, #f2f2f2);
+    --label: light-dark(#5f5f64, #a1a1a6);
+    --rule: light-dark(#cfcfd2, #3a3a3a);
+    --link: light-dark(#0b5fcc, #74b3ff);
+    /* The wallpaper: two neighbouring hues, deeper at night. */
+    --desk-a: light-dark(#1b5d8f, #0d2c45);
+    --desk-b: light-dark(#138088, #0b4247);
+    --gutter: max(5vw, 16px);
 }
 
 /* Macs get their own San Francisco; everyone else gets Inter, the closest
@@ -34,33 +26,20 @@
     src: url(inter-latin.woff2) format('woff2');
 }
 
-*, *::before, *::after { box-sizing: border-box; }
+* { box-sizing: border-box; min-width: 0; }
 
-/* Sizes are all in rem, so growing the root size scales the whole
-   layout on wide screens while line lengths stay the same. */
-html {
-    -webkit-text-size-adjust: 100%;
-    font-size: clamp(1rem, 0.8125rem + 0.25vw, 1.1875rem);
-}
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 1rem; }
 
 body {
     margin: 0;
-    padding: clamp(2.5rem, 8vw, 6rem) 1.25rem 4rem;
-    background: var(--window);
+    background: var(--bg);
     color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
-    font-size: 1rem;
-    line-height: 1.55;
-}
-
-main {
-    max-width: 58rem;
-    margin: 0 auto;
+    font: 17px/1.55 -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+    overflow-x: clip;
 }
 
 a {
     color: var(--link);
-    text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.18em;
 }
@@ -74,189 +53,180 @@ a:hover { text-decoration-thickness: 2px; }
 
 code, pre {
     font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Ubuntu Mono', Menlo, Consolas, monospace;
-    font-size: 0.9em;
+    font-size: 0.88em;
 }
+code { overflow-wrap: anywhere; }
 
-code { white-space: nowrap; }
+img { display: block; max-width: 100%; height: auto; }
 
-/* Everything hangs off one vertical line, the way the window sets its
-   values against its labels. */
-.intro,
-.specs {
+figure { margin: 0; }
+
+/* ---- The desktop ---- */
+
+.desk {
+    color: #fff;
+    background: linear-gradient(155deg, var(--desk-a), var(--desk-b));
+    padding: 0 var(--gutter) clamp(40px, 6vw, 88px);
+}
+.desk a { color: inherit; }
+
+.panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 24px;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 10px 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.16);
+    font-size: 15px;
+}
+.panel a { text-decoration: none; padding: 6px 0; }
+.panel a:hover { text-decoration: underline; }
+.panel .name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+    font-weight: 600;
+}
+.panel svg { width: 22px; }
+
+.hero {
     display: grid;
-    grid-template-columns: var(--label-col) minmax(0, 1fr);
-    column-gap: var(--gap);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(32px, 4vw, 64px);
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-top: clamp(40px, 6vw, 88px);
 }
-
-.intro > * {
-    grid-column: 2;
-    max-width: 36rem;
-}
-
-/* Sits where the window puts the distro icon: left of the title. */
-.intro .logo {
-    grid-column: 1;
-    grid-row: 1 / span 3;
-    justify-self: end;
-    width: 6.5rem;
-    margin-top: 0.35rem;
-}
-.logo-rows { stroke: var(--label); }
 
 h1 {
     margin: 0;
-    font-size: clamp(2.75rem, 9vw, 4.5rem);
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.03em;
+    font-size: clamp(40px, 5vw, 52px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
 }
 
-.version {
-    margin: 0.75rem 0 0;
-    font-size: 1.375rem;
-    color: var(--label);
+.sub {
+    margin: 8px 0 0;
+    font-size: 22px;
+    opacity: 0.85;
 }
 
-.lede {
-    margin: 1.5rem 0 0;
-}
-
-.specs {
-    margin: 1.75rem 0 0;
-    row-gap: 1.75rem;
-}
-
-.specs dt {
-    color: var(--label);
-    text-align: right;
-}
-
-.specs dd {
-    margin: 0;
-    max-width: 36rem;
-}
-
-.specs dd p { margin: 0; }
-.specs dd p + p { margin-top: 0.6rem; }
-
-.specs .wide { max-width: none; }
-.specs .wide p { max-width: 36rem; }
-
-.note { color: var(--label); }
+.lede { margin: 24px 0 28px; max-width: 32em; }
 
 .command {
     display: flex;
-    align-items: stretch;
-    max-width: 44rem;
-    margin-bottom: 0.9rem;
-    background: var(--well);
-    border: 1px solid var(--rule);
+    background: rgb(0 0 0 / 0.3);
+    border: 1px solid rgb(255 255 255 / 0.2);
     border-radius: 8px;
 }
-
+/* Wraps rather than scrolls, so the whole command is always in view. */
 .command pre {
     flex: 1;
-    min-width: 0;
     margin: 0;
-    padding: 0.85rem 1rem;
-    overflow-x: auto;
-    white-space: pre;
+    padding: 14px 16px;
+    white-space: pre-wrap;
 }
-
 .command button {
     flex: none;
-    min-width: 5.25rem;
-    padding: 0 1rem;
+    min-width: 84px;
+    min-height: 44px;
     border: 0;
-    border-left: 1px solid var(--rule);
+    border-left: 1px solid rgb(255 255 255 / 0.2);
     border-radius: 0 7px 7px 0;
     background: transparent;
-    color: var(--link);
+    color: inherit;
     font: inherit;
     font-weight: 600;
     cursor: pointer;
 }
-.command button:hover { background: color-mix(in srgb, var(--link) 10%, transparent); }
+.command button:hover { background: rgb(255 255 255 / 0.12); }
 
-.windows {
-    display: flex;
-    align-items: flex-start;
-    gap: 2rem;
-    margin: 4rem 0;
+.desk .note { margin: 12px 0 0; font-size: 15px; opacity: 0.85; }
+
+.window img {
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.25), 0 30px 60px -18px rgb(0 0 0 / 0.6);
 }
-
-/* Grow in proportion to each screenshot's aspect ratio so the two
-   windows come out the same height. */
-.windows figure { margin: 0; min-width: 0; }
-.windows .kubuntu { flex: 1.838 1 0; }
-.windows .cachy { flex: 1.891 1 0; }
-
-.windows img {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: 8px;
-    box-shadow: var(--shadow);
-}
-
-.windows figcaption {
-    margin-top: 1rem;
-    font-size: 0.9375rem;
+.window figcaption {
+    margin-top: 14px;
+    font-size: 15px;
     color: var(--label);
 }
+.desk .window figcaption { color: inherit; opacity: 0.8; }
 
-.reads {
-    width: 100%;
-    border-collapse: collapse;
+/* ---- Bands below ---- */
+
+.band {
+    padding: clamp(40px, 6vw, 80px) var(--gutter);
+}
+.band > * { max-width: 1240px; margin-inline: auto; }
+.alt { background: var(--alt); }
+
+h2 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: clamp(26px, 3vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+}
+.intro { margin-top: 0; color: var(--label); }
+
+.families {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: 20px;
+    margin-top: 32px;
+}
+.families article {
+    padding: 24px;
+    background: var(--well);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+}
+h3 { margin: 0; font-size: 20px; }
+.families p { margin: 10px 0 0; }
+.families .distros { color: var(--label); font-size: 15px; }
+
+.others { margin-top: 28px; }
+
+/* The window's own layout: grey labels, right-aligned, against a line. */
+.split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(32px, 5vw, 72px);
+    margin-top: 32px;
+}
+.windows { display: grid; gap: 32px; }
+.split .window { max-width: 647px; }
+
+.specs {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 14px 20px;
+    margin: 0;
+}
+.specs dt { color: var(--label); text-align: right; }
+.specs dd { margin: 0; }
+
+.foot {
+    border-top: 1px solid var(--rule);
+    font-size: 15px;
+    color: var(--label);
+}
+.foot p { margin-block: 0 6px; }
+
+@media (max-width: 860px) {
+    .hero,
+    .split { grid-template-columns: minmax(0, 1fr); }
 }
 
-.reads th,
-.reads td {
-    padding: 0.4rem 0;
-    border-bottom: 1px solid var(--rule);
-    text-align: left;
-    vertical-align: baseline;
-    font-weight: 400;
-}
-
-.reads tr:first-child th,
-.reads tr:first-child td { padding-top: 0; }
-
-.reads th {
-    width: 11rem;
-    padding-right: 1rem;
-}
-
-.reads td { color: var(--label); }
-
-@media (max-width: 44rem) {
-    .intro,
-    .specs { display: block; }
-
-    .intro .logo {
-        display: block;
-        width: 4rem;
-        margin: 0 0 1.25rem;
-    }
-
-    .specs dt {
-        margin-top: 1.75rem;
-        margin-bottom: 0.35rem;
-        text-align: left;
-    }
-
-    .command pre {
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-    }
-    .command code { white-space: inherit; }
-
-    .windows {
-        flex-direction: column;
-        gap: 2.5rem;
-        margin: 3rem 0;
-    }
-    .windows figure { flex: none; width: 100%; }
-
-    .reads th { width: 8.5rem; }
+@media (max-width: 520px) {
+    .specs { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .specs dt { text-align: left; margin-top: 12px; }
+    .panel { gap: 4px 14px; font-size: 14px; }
 }
