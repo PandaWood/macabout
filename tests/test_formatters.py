@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 from macabout.formatters import (
+    _MAC_MODELS,
     _format_vram,
     _snap_gb,
     format_graphics,
     format_memory,
+    format_model,
     format_processor,
     is_apple_silicon,
 )
@@ -201,3 +203,28 @@ class TestFormatGraphics:
         # An ID that definitely isn't in the lookup
         result = format_graphics("Fake GPU Name", "ffff:ffff")
         assert "Fake" in result or result == "N/A"
+
+
+# ---------------------------------------------------------------------------
+# format_model
+# ---------------------------------------------------------------------------
+
+class TestFormatModel:
+    def test_intel_mac(self):
+        assert format_model("MacBookPro9,2") == "MacBook Pro (13-inch, Mid 2012)"
+        assert format_model("iMacPro1,1") == "iMac Pro (2017)"
+
+    def test_identifier_apple_used_for_two_models(self):
+        assert format_model("MacBookPro11,1") == "MacBook Pro (Retina, 13-inch, Late 2013 or Mid 2014)"
+
+    def test_everything_else_unchanged(self):
+        for name in ("ThinkPad X1", "MacBook Pro (13-inch, M1, 2020)", "Macmini99,1"):
+            assert format_model(name) == name
+        assert format_model(None) == ""
+
+    def test_table_entries(self):
+        assert len(_MAC_MODELS) > 100
+        for identifier, name in _MAC_MODELS.items():
+            family = identifier.rstrip("0123456789,")
+            assert name.split(" (")[0].replace(" ", "").lower() == family.lower()
+            assert name.endswith(")")

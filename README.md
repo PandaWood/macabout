@@ -43,7 +43,7 @@ Having a Mac isn't compulsory for `macabout` to work - it's compatible with any 
 |---|---|---|
 | Distro name | `/etc/os-release` (`NAME`) | Zorin OS |
 | Version | `/etc/os-release` (`VERSION`, parenthesised suffix stripped) | Version 17.1 |
-| Machine model | `/sys/class/dmi/id/product_name` (unlabelled line; hidden if absent or OEM placeholder) | MacBook Air (13-inch, Mid 2013) |
+| Machine model | `/sys/class/dmi/id/product_name` (unlabelled line; hidden if absent or OEM placeholder), Macs named from bundled `mac_models.json` | MacBook Pro (13-inch, Mid 2012) |
 | Processor model | `/proc/cpuinfo` (`model name`), cleaned up by family | Intel Xeon W |
 | Processor speed | `/proc/cpuinfo` (`@ X.Y GHz` in model name) | 3.2 GHz |
 | Core count | `/proc/cpuinfo` - unique `(physical id, core id)` pairs | 8-Core |

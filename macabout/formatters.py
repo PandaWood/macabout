@@ -6,17 +6,23 @@ from pathlib import Path
 
 from .hwinfo import SystemInfo
 
-_LOOKUP_PATH = Path(__file__).parent / "data" / "gpu_lookup.json"
+_DATA_DIR = Path(__file__).parent / "data"
 
 
-def _load_gpu_lookup() -> dict:
+def _load_lookup(filename: str) -> dict:
     try:
-        return json.loads(_LOOKUP_PATH.read_text())
+        return json.loads((_DATA_DIR / filename).read_text())
     except (OSError, json.JSONDecodeError):
         return {}
 
 
-_GPU_LOOKUP = _load_gpu_lookup()
+_GPU_LOOKUP = _load_lookup("gpu_lookup.json")
+_MAC_MODELS = _load_lookup("mac_models.json")
+
+
+def format_model(raw: str | None) -> str:
+    """"MacBookPro9,2" -> "MacBook Pro (13-inch, Mid 2012)"; anything else is unchanged."""
+    return _MAC_MODELS.get(raw, raw) if raw else ""
 
 
 def format_processor(raw: str, cores: int | None = None) -> str:
@@ -134,7 +140,7 @@ def format_all(info: SystemInfo) -> dict:
         "os_version": info.os_version or "",
         "distro_id": info.distro_id,
         "logo_id": info.logo_id,
-        "model": info.machine_model or "",
+        "model": format_model(info.machine_model),
         "processor": processor,
         "memory": format_memory(info.mem_total_mb, info.mem_speed_mhz, info.mem_type),
         "graphics": format_graphics(info.gpu_raw, info.gpu_pci_id, info.gpu_vram_mb),
